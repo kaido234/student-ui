@@ -4,7 +4,7 @@ function StudentForm({ fetchStudents, editingStudent, setEditingStudent }) {
     const [firstname, setFirstname] = useState('');
     const [course, setCourse] = useState('');
 
-    // PART 4: Use useEffect to fill the form when "editingStudent" changes
+    // Fill the form when editing a student
     useEffect(() => {
         if (editingStudent) {
             setFirstname(editingStudent.firstname);
@@ -15,31 +15,59 @@ function StudentForm({ fetchStudents, editingStudent, setEditingStudent }) {
     const handleSubmit = async (e) => {
         e.preventDefault();
 
-        // Determine if we are updating or creating
-        const url = editingStudent 
-            ? `http://localhost:3000/api/students/${editingStudent._id}` 
+        // Check if editing or adding
+        const url = editingStudent
+            ? `http://localhost:3000/api/students/${editingStudent._id}`
             : 'http://localhost:3000/api/students';
-        
+
         const method = editingStudent ? 'PUT' : 'POST';
 
         const response = await fetch(url, {
             method: method,
-            headers: { 'Content-Type': 'application/json' },
+            headers: {
+                'Content-Type': 'application/json',
+            },
             body: JSON.stringify({ firstname, course }),
         });
 
         if (response.ok) {
-            fetchStudents(); // Refresh the list
-            setFirstname(''); // Clear fields
+            fetchStudents();
+
+            // Clear input fields
+            setFirstname('');
             setCourse('');
-            setEditingStudent(null); // Reset back to "Create" mode
-            if (editingStudent) alert("Student updated successfully!");
+
+            // Exit edit mode
+            setEditingStudent(null);
+
+            if (editingStudent) {
+                alert('Student updated successfully!');
+            } else {
+                alert('Student added successfully!');
+            }
         }
     };
 
+    // Cancel editing
+    const handleCancel = () => {
+        setEditingStudent(null);
+        setFirstname('');
+        setCourse('');
+    };
+
     return (
-        <form onSubmit={handleSubmit} style={{ border: '1px solid #ccc', padding: '15px', borderRadius: '8px' }}>
-            <h3>{editingStudent ? "Edit Student" : "Add New Student"}</h3>
+        <form
+            onSubmit={handleSubmit}
+            style={{
+                border: '1px solid #ccc',
+                padding: '15px',
+                borderRadius: '8px',
+            }}
+        >
+            <h3>
+                {editingStudent ? 'Edit Student' : 'Add New Student'}
+            </h3>
+
             <input
                 type="text"
                 placeholder="First Name"
@@ -47,6 +75,7 @@ function StudentForm({ fetchStudents, editingStudent, setEditingStudent }) {
                 onChange={(e) => setFirstname(e.target.value)}
                 required
             />
+
             <input
                 type="text"
                 placeholder="Course"
@@ -55,16 +84,29 @@ function StudentForm({ fetchStudents, editingStudent, setEditingStudent }) {
                 required
                 style={{ marginLeft: '10px' }}
             />
-            <button type="submit" style={{ marginLeft: '10px', backgroundColor: editingStudent ? '#28a745' : '#007bff', color: 'white' }}>
-                {editingStudent ? "Update" : "Submit"}
+
+            {/* Submit / Update Button */}
+            <button
+                type="submit"
+                style={{
+                    marginLeft: '10px',
+                    backgroundColor: editingStudent ? '#28a745' : '#007bff',
+                    color: 'white',
+                }}
+            >
+                {editingStudent ? 'Update' : 'Submit'}
             </button>
-            
-            {/* Add a Cancel button if in Edit mode */}
+
+            {/* Cancel Button */}
             {editingStudent && (
-                <button 
-                    type="button" 
-                    onClick={() => { setEditingStudent(null); setFirstname(''); setCourse(''); }}
-                    style={{ marginLeft: '5px' }}
+                <button
+                    type="button"
+                    onClick={handleCancel}
+                    style={{
+                        marginLeft: '5px',
+                        backgroundColor: '#dc3545',
+                        color: 'white',
+                    }}
                 >
                     Cancel
                 </button>
